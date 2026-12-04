@@ -205,10 +205,10 @@ export default function jevPlugin(
     }
   }
 
-  function restoreUsage(ctx: ExtensionContext): void {
+  async function restoreUsage(ctx: ExtensionContext): Promise<void> {
     sessionUsage = emptyUsage;
     turnUsage = emptyUsage;
-    for (const entry of ctx.sessionManager.getBranch()) {
+    for (const entry of await ctx.sessionManager.getBranch()) {
       if (entry.type !== "custom" || entry.customType !== "jev:usage") continue;
       const saved = usageEntrySchema.safeParse(entry.data);
       if (saved.success) sessionUsage = saved.data.session;
@@ -256,7 +256,7 @@ export default function jevPlugin(
   pi.registerCommand("jev-shadow-report", {
     description: "Replay observed shadow recommendations and tool results in this session",
     handler: async (_args, ctx) => {
-      const report = replayShadow(ctx.sessionManager.getBranch());
+      const report = replayShadow(await ctx.sessionManager.getBranch());
       ctx.ui.notify(
         `Jev shadow replay: turns=${report.turns} | recommended=${report.recommended}`
         + ` | followed=${report.followed} | first-result-success=${report.successful}`
@@ -280,7 +280,7 @@ export default function jevPlugin(
     reloadPending = false;
     installationInfo = undefined;
     usageSessionId = ctx.sessionManager.getSessionId?.() || randomUUID();
-    restoreUsage(ctx);
+    await restoreUsage(ctx);
     config = undefined;
     decider = undefined;
     advice = undefined;
@@ -411,8 +411,8 @@ export default function jevPlugin(
     }
   });
 
-  pi.on("session_tree", (_event, ctx) => {
-    restoreUsage(ctx);
+  pi.on("session_tree", async (_event, ctx) => {
+    await restoreUsage(ctx);
     verificationResults = [];
     recentAttempts = [];
     lastState = "";

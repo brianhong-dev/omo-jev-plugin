@@ -324,7 +324,7 @@ test("records per-turn and session Jev usage in the UI history without a startup
     const ctx = {
       cwd,
       isProjectTrusted: () => true,
-      sessionManager: { getBranch: () => history.filter((entry) => entry.type === "jev:usage")
+      sessionManager: { getBranch: async () => history.filter((entry) => entry.type === "jev:usage")
         .map((entry) => ({ type: "custom", customType: entry.type, data: entry.data })) },
       ui: {
         notify: (message: string) => { notices.push(message); },
@@ -346,6 +346,7 @@ test("records per-turn and session Jev usage in the UI history without a startup
     await emit("turn_start", { type: "turn_start", turnIndex: 0, timestamp: 0 });
     await emit("turn_end", { type: "turn_end", turnIndex: 0 });
     await emit("turn_end", { type: "turn_end", turnIndex: 0 });
+    await emit("session_tree", { type: "session_tree" });
     await emit("tool_result", { type: "tool_result", toolName: "read", isError: false, content: [] });
     await emit("turn_start", { type: "turn_start", turnIndex: 1, timestamp: 1 });
     await emit("turn_end", { type: "turn_end", turnIndex: 1 });
@@ -509,7 +510,7 @@ test("records shadow recommendations against executed tool results", async () =>
     const notices: string[] = [];
     const ctx = {
       cwd, isProjectTrusted: () => true,
-      sessionManager: { getBranch: () => history.map((entry) => ({
+      sessionManager: { getBranch: async () => history.map((entry) => ({
         type: "custom", customType: entry.type, data: entry.data,
       })) },
       ui: { notify: (message: string) => { notices.push(message); } },
